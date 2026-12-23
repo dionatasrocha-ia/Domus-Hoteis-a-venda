@@ -1,0 +1,28 @@
+name: Enviar link do relatório de hotéis
+
+on:
+  schedule:
+    # 10:50 UTC = 07:50 em Brasília (o GitHub costuma atrasar alguns minutos)
+    - cron: "50 10 * * *"
+  workflow_dispatch: {}   # botão "Run workflow" para testar na hora
+
+permissions:
+  contents: read
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: America/Sao_Paulo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Enviar e-mail
+        env:
+          GMAIL_USUARIO: ${{ secrets.GMAIL_USUARIO }}
+          GMAIL_SENHA_APP: ${{ secrets.GMAIL_SENHA_APP }}
+          EMAIL_DESTINO: ${{ secrets.EMAIL_DESTINO }}
+        run: python enviar_link.py
